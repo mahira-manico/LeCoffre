@@ -1,16 +1,22 @@
 package com.lecoffre.project.controller;
 import com.lecoffre.project.dto.CreateUserDTO;
+import com.lecoffre.project.dto.LoginRequestDTO;
 import com.lecoffre.project.dto.UserCreationRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth")
+@EnableMethodSecurity
+@RequestMapping("/api/user")
 public class AuthentificationController {
 
-    private final AuthentificationService authenticationService;
+    private final AuthentificationService authentificationService;
 
 
     public AuthentificationController(AuthentificationService authentificationService){
@@ -24,20 +30,17 @@ public class AuthentificationController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LogUserDTO> createSession(@Valid @RequestBody LoginRequestDTO requestDTO){
-        LogUserDTO created=authentificationService.createSession(requestDTO);
+    public ResponseEntity<CreateUserDTO> createSession(@Valid @RequestBody LoginRequestDTO requestDTO){
+        CreateUserDTO created=authentificationService.createSession(requestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<LogoutAnswerDTO> createLogout(@Valid @RequestBody LogoutRequestDTO requestDTO){
-        LogoutAnswerDTO created=authentificationService.logoutUser(requestDTO);
-        return ResponseEntity.status(HttpStatus.OK).body(created);
-    }
+    @GetMapping("/me")
+    public ResponseEntity<CreateUserDTO> getUserProfile(@AuthenticationPrincipal UserDetails userDetails){
+        String password = userDetails.getPassword();
+        CreateUserDTO createUserDTO=authentificationService.getUser(password);
+        return ResponseEntity.ok(createUserDTO);
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UserAnswerDTO> getUserById(@PathVariable Long id){
-        return ResponseEntity.ok(authentificationService.getUserById(id));
     }
 
 }
