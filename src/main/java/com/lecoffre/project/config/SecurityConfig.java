@@ -12,6 +12,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -57,9 +58,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    protected UserDetailsService userDetailsService(UsersRepository usersRepository){
+    public UserDetailsService userDetailsService(UsersRepository usersRepository){
        return email->{
-           Users users = usersRepository.findByEmail(email);
+           Users users = usersRepository.findByEmail(email)
+                   .orElseThrow(()->new UsernameNotFoundException("Identifiant inexistant"));
+
            return org.springframework.security.core.userdetails.User
                    .withUsername(users.getEmail())
                    .password(users.getPassword())
