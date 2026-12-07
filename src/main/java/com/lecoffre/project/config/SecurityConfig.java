@@ -1,0 +1,70 @@
+package com.lecoffre.project.config;
+import com.lecoffre.project.model.Users;
+import com.lecoffre.project.repository.UsersRepository;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    @Bean
+    protected SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
+        httpSecurity
+                .csrf(AbstractHttpConfigurer::disable)
+
+                .authorizeHttpRequests(auth->auth
+                        .requestMatchers("/api/user/register", "/api/user/login").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "api/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated()
+                )
+
+                .securityContext(context->context
+                        .securityContextRepository(new RequestAttributeSecurityContextRepository())
+                );
+
+        return httpSecurity.build();
+
+    }
+
+    @Bean
+    protected PasswordEncoder passwordEncoder(){
+        return Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+    }
+
+    @Bean
+    protected AuthenticationManager authenticationManager(
+            UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder){
+        DaoAuthenticationProvider authenticationProvider=new DaoAuthenticationProvider(userDetailsService);
+        authenticationProvider.setPasswordEncoder(passwordEncoder);
+
+        return new ProviderManager(authenticationProvider);
+    }
+
+    @Bean
+    protected UserDetailsService userDetailsService(UsersRepository usersRepository){
+       return email->{
+           Users users = usersRepository.findByEmail(email);
+           return org.springframework.security.core.userdetails.User
+                   .withUsername(users.getEmail())
+                   .password(users.getPassword())
+                   .roles(users.getRole().name())
+                   .build();
+    };
+ }
+}
