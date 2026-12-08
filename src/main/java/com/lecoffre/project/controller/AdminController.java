@@ -2,6 +2,7 @@ package com.lecoffre.project.controller;
 import com.lecoffre.project.dto.AdminUsersDTO;
 import com.lecoffre.project.dto.UpdateUsersRoleDTO;
 import com.lecoffre.project.dto.UserResponse;
+import com.lecoffre.project.service.AdminService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,7 +25,7 @@ public class AdminController {
     @GetMapping("/users")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<AdminUsersDTO>> getAllAdmin(){
-        return ResponseEntity.ok(adminService.getAllAdmin);
+        return ResponseEntity.ok(adminService.getAllAdmin());
     }
 
     @PatchMapping("users/{id}/role")

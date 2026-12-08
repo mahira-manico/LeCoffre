@@ -2,6 +2,7 @@ package com.lecoffre.project.controller;
 import com.lecoffre.project.dto.UserResponse;
 import com.lecoffre.project.dto.LoginRequestDTO;
 import com.lecoffre.project.dto.UserCreationRequestDTO;
+import com.lecoffre.project.service.AuthentificationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
