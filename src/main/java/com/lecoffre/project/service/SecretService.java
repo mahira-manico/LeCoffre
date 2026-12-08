@@ -1,14 +1,14 @@
 package com.lecoffre.project.service;
 
-import com.lecoffre.project.dto.SecretCreationDTO;
-import com.lecoffre.project.dto.SecretCreationRequest;
-import com.lecoffre.project.dto.UpdateSecretRequest;
+import com.lecoffre.project.dto.SecretResponse;
+import com.lecoffre.project.dto.SecretRequest;
 import com.lecoffre.project.model.*;
 import com.lecoffre.project.repository.AccessLogRepository;
 import com.lecoffre.project.repository.SecretRepository;
 import com.lecoffre.project.repository.ShareRepository;
 import com.lecoffre.project.repository.UsersRepository;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +35,7 @@ public class SecretService {
     }
 
     @Transactional
-    public SecretCreationDTO createSecret(SecretCreationRequest request, String email) {
+    public SecretResponse createSecret(SecretRequest request, String email) {
         Users currentUser = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
 
@@ -46,15 +46,15 @@ public class SecretService {
         );
         Secret savedSecret = secretRepository.save(newSecret);
 
-        return new SecretCreationDTO(
+        return new SecretResponse(
                 savedSecret.getId(),
-                savedSecret.getUsers(),
+                savedSecret.getUsers().getEmail(),
                 savedSecret.getLabel(),
                 savedSecret.getValue()
         );
     }
 
-    public List<SecretCreationDTO> getAllSecretShared(String email) {
+    public List<SecretResponse> getAllSecretShared(String email) {
         Users currentUser = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
 
@@ -66,9 +66,9 @@ public class SecretService {
 
         return Stream.concat(secrets.stream(), sharedSecrets.stream())
                 .distinct()
-                .map(s -> new SecretCreationDTO(
+                .map(s -> new SecretResponse(
                         s.getId(),
-                        s.getUsers(),
+                        s.getUsers().getEmail(),
                         s.getLabel(),
                         s.getValue()
                 ))
@@ -76,7 +76,7 @@ public class SecretService {
     }
 
     @Transactional
-    public SecretCreationDTO getSecretById(Long id, String email) {
+    public SecretResponse getSecretById(Long id, String email) {
         Users currentUser = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
 
@@ -93,16 +93,16 @@ public class SecretService {
 
         accessLogRepository.save(new AccessLog(currentUser, targetSecret, Result.SUCCESS));
 
-        return new SecretCreationDTO(
+        return new SecretResponse(
                 targetSecret.getId(),
-                targetSecret.getUsers(),
+                targetSecret.getUsers().getEmail(),
                 targetSecret.getLabel(),
                 targetSecret.getValue()
         );
     }
 
     @Transactional
-    public SecretCreationDTO updateSecret(Long id, UpdateSecretRequest request, String email) {
+    public SecretResponse updateSecret(Long id, @Valid SecretRequest request, String email) {
         Users currentUser = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
 
@@ -119,9 +119,9 @@ public class SecretService {
         targetSecret.setValue(request.value());
         Secret savedSecret = secretRepository.save(targetSecret);
 
-        return new SecretCreationDTO(
+        return new SecretResponse(
                 savedSecret.getId(),
-                savedSecret.getUsers(),
+                savedSecret.getUsers().getEmail(),
                 savedSecret.getLabel(),
                 savedSecret.getValue()
         );

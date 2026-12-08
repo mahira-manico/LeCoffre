@@ -9,6 +9,5 @@ import java.util.Optional;
 
 public interface SecretRepository extends JpaRepository<Secret, Long> {
     List<Secret> findByUsers(Users users);
-    boolean existByLabel(String label);
     Optional<Secret> findById(Long id);
 }
