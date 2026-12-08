@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+//Controller of admin users
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
